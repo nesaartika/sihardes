@@ -215,7 +215,11 @@ document.addEventListener('DOMContentLoaded', function(){
       ?>
     <?php endif; ?>
     <?php
-    $ket_user = ($akun_kab ? stripos($nm_user, Sihardes_harga::nama_kab((int) $this->session->userdata('kab'))) === false : strcasecmp($nm_user, 'Admin') !== 0) ? $nama_peran : ($akun_kab ? '' : 'Admin');
+    // keterangan kecil di bawah nama: admin -> "Admin"; kabupaten -> "Petugas Kabupaten" (atau nama BPS-nya bila nama akun berupa nama orang)
+    if ($akun_kab) $ket_user = (stripos($nm_user, Sihardes_harga::nama_kab((int) $this->session->userdata('kab'))) === false) ? $nama_peran : 'Petugas Kabupaten';
+    else           $ket_user = 'Admin';
+    // dropdown selalu lengkap ("BPS Kabupaten Sambas"); tombol header yang sempit memakai versi singkat
+    $nm_dd = $akun_kab ? preg_replace('/^BPS Kab\. /', 'BPS Kabupaten ', $nm_user) : $nm_user;
     $nm_tombol = ( ! $akun_kab && $nm_user === 'BPS Provinsi Kalimantan Barat') ? 'BPS Prov. Kalbar' : $nm_user;   // tombol di header sempit: singkat; dropdown: lengkap
     $inisial = mb_strtoupper(mb_substr(trim($nm_user) !== '' ? trim($nm_user) : 'U', 0, 1));
     ?>
@@ -226,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function(){
         <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="dd-profil" id="ddProfil" role="menu">
-        <div class="dd-kepala"><span class="avatar besar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span><div><b><?= html_escape($nm_user) ?></b><?php if ($ket_user !== ''): ?><small><?= html_escape($ket_user) ?></small><?php endif; ?></div></div>
+        <div class="dd-kepala"><span class="avatar besar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span><div><b><?= html_escape($nm_dd) ?></b><?php if ($ket_user !== ''): ?><small><?= html_escape($ket_user) ?></small><?php endif; ?></div></div>
         <?php if ( ! $akun_kab): ?>
         <a role="menuitem" href="<?= site_url('auth/ganti_sandi') ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Ganti sandi</a>
         <?php endif; ?>
