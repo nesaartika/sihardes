@@ -141,6 +141,8 @@ if ($akun_kab) $menu_item = array_intersect_key($menu_item, array_flip(array('da
 $nm_user = (string) $this->session->userdata('nama');
 if ( ! $akun_kab && in_array(strtolower(trim($nm_user)), array('', 'admin', 'petugas provinsi', 'petugas prov', 'petugas prov.', 'admin provinsi'), true)) $nm_user = 'BPS Provinsi Kalimantan Barat';   // admin: nama lengkap, sama seperti akun kabupaten
 $nama_peran = $akun_kab ? 'BPS ' . ((int) $this->session->userdata('kab') < 70 ? 'Kab. ' : '') . Sihardes_harga::nama_kab((int) $this->session->userdata('kab')) : 'Admin';
+// akun kabupaten: nama yang cuma berupa username (mis. "bpskabsambas") ditampilkan sebagai nama lengkap (mis. "BPS Kab. Sambas")
+if ($akun_kab && strpos(trim($nm_user), ' ') === false && (stripos($nm_user, 'bps') === 0 || strcasecmp($nm_user, strstr((string) $this->session->userdata('username'), '@', true) ?: (string) $this->session->userdata('username')) === 0)) $nm_user = $nama_peran;
 $judul = array('dashboard' => 'Dashboard', 'rekap' => 'Rekap Konfirmasi Harga', 'komoditas' => 'Komoditas', 'data' => 'Data', 'rh' => 'RH',
                'unggah' => 'Unggah Data', 'riwayat' => 'Riwayat Periode', 'aktivitas' => 'Log Aktivitas', 'pengguna' => 'Kelola Pengguna');
 ?>

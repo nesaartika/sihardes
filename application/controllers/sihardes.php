@@ -989,6 +989,7 @@ class Sihardes extends MY_Controller
         if ($ku)
         {
             $kn = Sihardes_harga::nama_kab($ku);
+            if (strpos($nama, ' ') === false && stripos($nama, 'bps') === 0) $nama = 'BPS ' . ($ku < 70 ? 'Kab. ' : '') . $kn;   // nama berupa username (bpskabsambas) -> nama lengkap
             return stripos($nama, $kn) !== false ? $nama : $nama . ' (BPS ' . ($ku < 70 ? 'Kab. ' : '') . $kn . ')';
         }
         if (in_array(strtolower($nama), array('', 'petugas provinsi', 'admin'), true)) $nama = 'BPS Provinsi Kalimantan Barat';
