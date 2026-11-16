@@ -991,7 +991,8 @@ class Sihardes extends MY_Controller
             $kn = Sihardes_harga::nama_kab($ku);
             return stripos($nama, $kn) !== false ? $nama : $nama . ' (BPS ' . ($ku < 70 ? 'Kab. ' : '') . $kn . ')';
         }
-        return stripos($nama, 'admin') !== false ? $nama : $nama . ' (Admin Provinsi)';
+        if (in_array(strtolower($nama), array('', 'petugas provinsi', 'admin'), true)) $nama = 'BPS Provinsi Kalimantan Barat';
+        return (stripos($nama, 'admin') !== false || stripos($nama, 'provinsi') !== false) ? $nama : $nama . ' (Admin Provinsi)';
     }
 
     /** Apakah periode aktif punya daftar komoditas (dari tabel harga, atau dari sheet file berformat lain)? */

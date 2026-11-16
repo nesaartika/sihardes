@@ -9,6 +9,7 @@ class Pengguna_model extends CI_Model
 {
     const USER_AWAL = 'admin';
     const SANDI_AWAL = 'admin123';
+    const NAMA_ADMIN = 'BPS Provinsi Kalimantan Barat';
 
     public function __construct()
     {
@@ -39,13 +40,15 @@ class Pengguna_model extends CI_Model
             $this->db->query('ALTER TABLE pengguna ADD COLUMN kab TINYINT UNSIGNED NULL AFTER role');
         }
         $this->db->query("UPDATE pengguna SET role = 'admin' WHERE role = 'petugas_provinsi'");
+        // Nama akun admin yang masih generik (versi lama) disamakan dengan nama lengkap BPS provinsi
+        $this->db->query("UPDATE pengguna SET nama = ? WHERE role = 'admin' AND LOWER(TRIM(nama)) IN ('petugas provinsi', 'petugas prov', 'petugas prov.', 'admin', 'admin provinsi')", array(self::NAMA_ADMIN));
         // Akun kabupaten tidak diminta mengganti sandi: sandinya ditetapkan admin provinsi
         $this->db->query("UPDATE pengguna SET wajib_ganti = 0 WHERE role = 'kabupaten' AND wajib_ganti = 1");
 
         if ($this->db->count_all('pengguna') === 0)
         {
             $this->db->insert('pengguna', array(
-                'username' => self::USER_AWAL, 'nama' => 'Admin',
+                'username' => self::USER_AWAL, 'nama' => self::NAMA_ADMIN,
                 'password_hash' => password_hash(self::SANDI_AWAL, PASSWORD_DEFAULT),
                 'role' => 'admin', 'wajib_ganti' => 1,
             ));

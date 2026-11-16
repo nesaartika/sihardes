@@ -139,6 +139,7 @@ $akun_kab = ($role === 'kabupaten');
 if ($akun_kab) $menu_item = array_intersect_key($menu_item, array_flip(array('data', 'rh', 'rekap')));   // akun kabupaten: Data, RH, dan Rekap
 // Menu samping SELALU sama untuk tiap peran (tidak berubah menurut periode/file yang dibuka atau diunggah).
 $nm_user = (string) $this->session->userdata('nama');
+if ( ! $akun_kab && in_array(strtolower(trim($nm_user)), array('', 'admin', 'petugas provinsi', 'petugas prov', 'petugas prov.', 'admin provinsi'), true)) $nm_user = 'BPS Provinsi Kalimantan Barat';   // admin: nama lengkap, sama seperti akun kabupaten
 $nama_peran = $akun_kab ? 'BPS ' . ((int) $this->session->userdata('kab') < 70 ? 'Kab. ' : '') . Sihardes_harga::nama_kab((int) $this->session->userdata('kab')) : 'Admin';
 $judul = array('dashboard' => 'Dashboard', 'rekap' => 'Rekap Konfirmasi Harga', 'komoditas' => 'Komoditas', 'data' => 'Data', 'rh' => 'RH',
                'unggah' => 'Unggah Data', 'riwayat' => 'Riwayat Periode', 'aktivitas' => 'Log Aktivitas', 'pengguna' => 'Kelola Pengguna');
@@ -213,12 +214,13 @@ document.addEventListener('DOMContentLoaded', function(){
     <?php endif; ?>
     <?php
     $ket_user = ($akun_kab ? stripos($nm_user, Sihardes_harga::nama_kab((int) $this->session->userdata('kab'))) === false : strcasecmp($nm_user, 'Admin') !== 0) ? $nama_peran : ($akun_kab ? '' : 'Admin');
+    $nm_tombol = ( ! $akun_kab && $nm_user === 'BPS Provinsi Kalimantan Barat') ? 'BPS Prov. Kalbar' : $nm_user;   // tombol di header sempit: singkat; dropdown: lengkap
     $inisial = mb_strtoupper(mb_substr(trim($nm_user) !== '' ? trim($nm_user) : 'U', 0, 1));
     ?>
     <div class="menu-profil" id="menuProfil">
       <button type="button" class="btn-profil" id="btnProfil" aria-haspopup="true" aria-expanded="false" title="<?= html_escape($nm_user) ?>">
         <span class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span>
-        <span class="profil-teks"><b><?= html_escape($nm_user) ?></b><?php if ($ket_user !== ''): ?><small><?= html_escape($ket_user) ?></small><?php endif; ?></span>
+        <span class="profil-teks"><b><?= html_escape($nm_tombol) ?></b><?php if ($ket_user !== ''): ?><small><?= html_escape($ket_user) ?></small><?php endif; ?></span>
         <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="dd-profil" id="ddProfil" role="menu">
