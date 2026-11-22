@@ -87,7 +87,7 @@ class Auth extends MY_Controller
             $ulang = (string) $this->input->post('sandi_ulang');
 
             if ( ! $u || ! password_verify($lama, $u['password_hash'])) $galat = 'Kata sandi lama salah.';
-            elseif (strlen($baru) < 8)                                   $galat = 'Kata sandi baru minimal 8 karakter.';
+            elseif (strlen($baru) < 6)                                   $galat = 'Kata sandi baru minimal 6 karakter.';
             elseif ($baru !== $ulang)                                    $galat = 'Konfirmasi kata sandi tidak sama.';
             elseif ($baru === $lama || $baru === Pengguna_model::SANDI_AWAL) $galat = 'Gunakan kata sandi baru yang berbeda dari sebelumnya.';
             else
