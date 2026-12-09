@@ -163,7 +163,7 @@ ksort($per);
     f = {q: q.value.trim().toLowerCase(), dok: fd.value, arah: fa.value, kab: fk.value, status: ''};
     saring();
   });
-  fk.addEventListener('change', function(){ document.getElementById('ffilter').dispatchEvent(new Event('submit')); });
+  [fk, fd, fa].forEach(function(e){ e.addEventListener('change', function(){ document.getElementById('ffilter').dispatchEvent(new Event('submit')); }); });   // dropdown langsung diterapkan
   document.getElementById('breset').addEventListener('click', function(){
     document.getElementById('ffilter').reset();      // semua isian filter kembali ke awal
     f = {q:'', dok:'', arah:'', kab:'', status:''}; saring();

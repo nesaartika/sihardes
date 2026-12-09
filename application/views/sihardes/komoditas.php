@@ -114,7 +114,7 @@ foreach ($komoditas as $k)
   function segar(){ if (!sibuk) rows.forEach(gambar); saring(); }
   function terapkan(){ f = {q: q.value.trim().toLowerCase(), dok: fd.value, arah: fa.value, pilih: '', semua: fs.checked}; segar(); }
   document.getElementById('ffilter').addEventListener('submit', terapkan);
-  fk.addEventListener('change', terapkan);
+  [fk, fd, fa, fs].forEach(function(e){ e.addEventListener('change', terapkan); });   // dropdown & centang langsung diterapkan
   document.getElementById('breset').addEventListener('click', function(){
     if (sibuk) return;
     var ada = rows.some(function(r){ return r.dataset.pilih === '1'; });   // masih ada komoditas yang tercentang?

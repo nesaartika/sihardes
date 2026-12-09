@@ -24,12 +24,12 @@ $url = function ($ubah = array()) use ($p, $sheet, $q, $per, $f) {
   <input type="hidden" name="sheet" value="<?= html_escape($sheet) ?>">
   <input type="text" name="q" value="<?= html_escape($q) ?>" placeholder="Cari di semua kolom...">
   <?php if ($mode === 'data' && empty($kunci_kab) && ! empty($kab_nilai)): ?>
-  <select name="kab"><option value="">Semua Kabupaten</option>
+  <select name="kab" onchange="this.form.submit()"><option value="">Semua Kabupaten</option>
     <?php foreach ($kab_nilai as $v): ?><option value="<?= html_escape($v) ?>" <?= (string) $f['kab'] === (string) $v ? 'selected' : '' ?>><?= html_escape(Sihardes_harga::label_kab((int) $v)) ?></option><?php endforeach; ?></select>
   <?php elseif ($mode === 'data' && ! empty($kunci_kab)): ?>
   <span class="chip"><?= html_escape(Sihardes_harga::nama_kab((int) $kunci_kab)) ?></span>
   <?php endif; ?>
-  <select name="per" title="Baris per halaman">
+  <select name="per" title="Baris per halaman" onchange="this.form.submit()">
     <?php foreach (array(25, 50, 100) as $n): ?><option value="<?= $n ?>" <?= $per === $n ? 'selected' : '' ?>><?= $n ?> baris</option><?php endforeach; ?></select>
   <button class="btn" type="submit">Terapkan</button>
   <a class="btn alt" href="<?= site_url('sihardes/data_asli?p=' . $p . '&sheet=' . rawurlencode($sheet)) ?>">Reset</a>
