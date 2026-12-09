@@ -912,8 +912,10 @@ class Sihardes extends MY_Controller
             try
             {
                 $baris = $this->sihardes_harga->baca_xlsx($path, $sheet_data);
-                $hasil = $this->sihardes_harga->hitung($baris, $opsi, $this->sihardes_harga->baca_daftar_komoditas($path));
-                unset($baris);
+                // file yang sudah punya sheet RH berisi angka: RH dipakai apa adanya; kalau tidak, RH diolah dari sheet Data
+                $rh_file = $this->sihardes_harga->baca_rh_file($path);
+                $hasil = $this->sihardes_harga->hitung($baris, $opsi, $this->sihardes_harga->baca_daftar_komoditas($path), $rh_file);
+                unset($baris, $rh_file);
             }
             catch (RuntimeException $e)    // sheet Data berformat lain: tetap disimpan apa adanya, rekap tidak dibuat
             {

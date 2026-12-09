@@ -132,6 +132,37 @@ class Sihardes_harga
     }
 
     /**
+     * Membaca angka RH yang sudah ada di sheet RH pada file (kolom Kode Komoditas, Kode Baru, rata-rata geometrik, RHt).
+     * Dipakai agar RH TIDAK dihitung ulang bila file sudah membawa RH-nya sendiri.
+     * @return array [kode => ['g_ini','g_lalu','rht']]; kosong bila tidak ada sheet RH atau kolom RHt-nya tidak berisi angka
+     */
+    public function baca_rh_file($path)
+    {
+        $out = array();
+        try
+        {
+            require_once APPPATH . 'libraries/Xlsx_io.php';
+            $num = function ($v) { return ($v !== null && $v !== '' && is_numeric($v)) ? (float) $v : null; };
+            foreach (Xlsx_io::baca($path, 'RH') as $r)
+            {
+                $rht = isset($r[9]) ? $num($r[9]) : null;
+                if ($rht === null) continue;                       // baris judul / baris tanpa RHt
+                $gi = isset($r[7]) ? $num($r[7]) : null; if ($gi === null && isset($r[5])) $gi = $num($r[5]);
+                $gl = isset($r[8]) ? $num($r[8]) : null; if ($gl === null && isset($r[6])) $gl = $num($r[6]);
+                foreach (array(1, 0) as $c)                        // Kode Baru dahulu, lalu Kode Komoditas (lama)
+                {
+                    if ( ! isset($r[$c]) || $r[$c] === '' || $r[$c] === null) continue;
+                    $k = $this->norm_kode($r[$c]);
+                    if ($k !== '' && ! isset($out[$k])) $out[$k] = array('g_ini' => $gi, 'g_lalu' => $gl, 'rht' => $rht);
+                }
+            }
+        }
+        catch (Exception $e) { return array(); }
+        catch (Error $e) { return array(); }
+        return $out;
+    }
+
+    /**
      * Mencari sheet yang berisi tabel harga (judul kolom Kabupaten, Nama Kecamatan, Kode Komoditas, Nama Komoditas,
      * Nama Kualitas, Harga Bulan Ini, Harga Bulan Sebelumnya), apa pun nama sheet-nya. Sheet "Data" dicek lebih dulu.
      * @return string|null nama sheet, atau null bila file tidak berisi tabel harga
@@ -335,7 +366,7 @@ class Sihardes_harga
      *   2. HASIL RH    -> arah perubahan di tingkat provinsi (naik / turun / stabil) menurut RHt
      *   3. Arah + data kecamatan di sheet Data -> kabupaten dan kecamatan yang perlu dikonfirmasi (isi tabel konfirmasi)
      */
-    public function hitung(array $baris, array $opsi = array(), array $daftar = array())
+    public function hitung(array $baris, array $opsi = array(), array $daftar = array(), array $rh_file = array())
     {
         $o = array_merge(self::$opsi_default, $opsi);
 
@@ -386,6 +417,11 @@ class Sihardes_harga
             $g_ini  = exp($a['si'] / $a['n']);
             $g_lalu = exp($a['sl'] / $a['n']);
             $prov   = ($g_ini / $g_lalu - 1) * 100;     // RHt
+            if (isset($rh_file[$kode]))     // file sudah membawa RH (sheet RH): pakai angkanya, tidak memakai hitungan dari sheet Data
+            {
+                $prov = $rh_file[$kode]['rht'];
+                if ($rh_file[$kode]['g_ini'] !== null && $rh_file[$kode]['g_lalu'] !== null) { $g_ini = $rh_file[$kode]['g_ini']; $g_lalu = $rh_file[$kode]['g_lalu']; }
+            }
             // Tahap 2: arah perubahan provinsi menurut RHt
             if (abs($prov) < $o['ambang_stabil']) { $arah = 'stabil'; $jml_stabil++; }
             elseif ($prov > 0)                     { $arah = 'naik';   $jml_naik++; }

@@ -553,11 +553,14 @@ class Periode_model extends CI_Model
                 $baris[] = $v;
             }
         }
-        return array('bulan' => $bulan, 'baris' => self::susun_rh($this->hasil_rh($periode_id), $baris));
+        // sheet RH di file sudah berisi angka RH (kolom RHt terisi)? Kalau ya, tampilkan apa adanya; kalau tidak, hitung dari sheet Data
+        $dari_file = false;
+        foreach ($baris as $v) if (isset($v[9]) && is_numeric($v[9])) { $dari_file = true; break; }
+        return array('bulan' => $bulan, 'dari_file' => $dari_file, 'baris' => self::susun_rh($this->hasil_rh($periode_id), $baris, $dari_file));
     }
 
     /** Menyusun tabel RH dari hasil hitung per kode dan baris sheet RH di file (kolom A, B, C dan blok kanan L-AA). */
-    public static function susun_rh(array $hasil_rh, array $baris_sheet)
+    public static function susun_rh(array $hasil_rh, array $baris_sheet, $dari_file = false)
     {
         $kode = function ($x) {
             if ($x === null) return '';
@@ -567,21 +570,31 @@ class Periode_model extends CI_Model
         $g = array();
         foreach ($hasil_rh as $r) $g[$r['kode']] = $r;
         $pakai = array(); $out = array();
-        $buat = function ($lama, $baru, $nama, $v) use ($g, $kode) {
+        $buat = function ($lama, $baru, $nama, $v) use ($g, $kode, $dari_file) {
             $fl = ($lama !== '' && isset($g[$lama])) ? $g[$lama] : null;
             $fb = ($baru !== '' && isset($g[$baru])) ? $g[$baru] : null;
-            if ( ! $fl && ! $fb) return null;
-            $f = $fb ? $fb['g_ini'] : null; $gg = $fb ? $fb['g_lalu'] : null;
-            $rht = ($f !== null && $gg > 0) ? $f / $gg * 100 - 100 : null;
+            $angka = function ($i) use ($v) { return ($v !== null && isset($v[$i]) && is_numeric($v[$i])) ? (float) $v[$i] : null; };
+            if ($dari_file && $v !== null)
+            {
+                // file sudah berisi RH: tampilkan sesuai file (kolom D-J), tidak dihitung ulang
+                $dd = $angka(3); $e = $angka(4); $f = $angka(5); $gg = $angka(6); $h = $angka(7); $i2 = $angka(8); $rht = $angka(9);
+            }
+            else
+            {
+                if ( ! $fl && ! $fb) return null;
+                $dd = $fl ? $fl['g_ini'] : null; $e = $fl ? $fl['g_lalu'] : null;
+                $f = $fb ? $fb['g_ini'] : null; $gg = $fb ? $fb['g_lalu'] : null; $h = $f; $i2 = $gg;
+                $rht = ($f !== null && $gg > 0) ? $f / $gg * 100 - 100 : null;
+            }
             $m = $v !== null ? $kode(isset($v[12]) ? $v[12] : null) : $baru;
             $l = $v !== null ? $kode(isset($v[11]) ? $v[11] : null) : '';
             $bln = array();
             for ($i = 15; $i <= 26; $i++) $bln[] = ($v !== null && isset($v[$i]) && is_numeric($v[$i])) ? (float) $v[$i] : null;
-            return array('lama' => $lama, 'baru' => $baru, 'nama' => $nama !== '' ? $nama : ($fb ? $fb['nama'] : $fl['nama']),
-                'd' => $fl ? $fl['g_ini'] : null, 'e' => $fl ? $fl['g_lalu'] : null, 'f' => $f, 'g' => $gg, 'h' => $f, 'i' => $gg,
+            return array('lama' => $lama, 'baru' => $baru, 'nama' => $nama !== '' ? $nama : ($fb ? $fb['nama'] : ($fl ? $fl['nama'] : '')),
+                'd' => $dd, 'e' => $e, 'f' => $f, 'g' => $gg, 'h' => $h, 'i' => $i2,
                 'rht' => $rht, 'k' => $rht === null ? 0 : 1,
                 'l' => $l, 'm' => $m, 'n' => $m !== '' ? $m : $l,
-                'o' => ($v !== null && isset($v[14]) && trim((string) $v[14]) !== '') ? trim((string) $v[14]) : ($fb ? $fb['nama'] : $fl['nama']),
+                'o' => ($v !== null && isset($v[14]) && trim((string) $v[14]) !== '') ? trim((string) $v[14]) : ($fb ? $fb['nama'] : ($fl ? $fl['nama'] : '')),
                 'bln' => $bln);
         };
         foreach ($baris_sheet as $v)
