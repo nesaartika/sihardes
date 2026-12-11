@@ -68,6 +68,7 @@ $wilayah = array_keys($wilayah); sort($wilayah);
     cnt.textContent = 'Menampilkan ' + n + ' dari ' + rows.length + ' baris';
   }
   document.getElementById('ffilter').addEventListener('submit', saring);
+  var tq; q.addEventListener('input', function(){ clearTimeout(tq); tq = setTimeout(saring, 150); });   // pencarian langsung jalan saat mengetik
   [fd, fa, fw, fs].forEach(function(e){ e.addEventListener('change', saring); });
   document.getElementById('breset').addEventListener('click', function(){ q.value = ''; fd.value = ''; fa.value = ''; fw.value = ''; fs.checked = false; saring(); });
   saring();

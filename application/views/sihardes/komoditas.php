@@ -121,6 +121,7 @@ foreach ($komoditas as $k)
   function segar(){ if (!sibuk) rows.forEach(gambar); saring(); }
   function terapkan(){ f = {q: q.value.trim().toLowerCase(), dok: fd.value, arah: fa.value, pilih: '', semua: fs.checked}; segar(); }
   document.getElementById('ffilter').addEventListener('submit', terapkan);
+  var tq; q.addEventListener('input', function(){ clearTimeout(tq); tq = setTimeout(terapkan, 150); });   // pencarian langsung jalan saat mengetik
   [fk, fd, fa, fs].forEach(function(e){ e.addEventListener('change', terapkan); });   // dropdown & centang langsung diterapkan
   document.getElementById('breset').addEventListener('click', function(){
     if (sibuk) return;

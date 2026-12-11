@@ -82,3 +82,16 @@ $url = function ($ubah = array()) use ($p, $sheet, $q, $per, $f) {
 </div>
 <?php endif; ?>
 <?php endif; ?>
+
+<script>
+// pencarian langsung jalan sesudah selesai mengetik (tanpa klik Terapkan)
+(function(){
+  var qi = document.querySelector('form.bar input[name=q]'); if (!qi) return;
+  var awal = qi.value, t;
+  if (awal) { qi.focus(); qi.setSelectionRange(awal.length, awal.length); }   // kursor kembali ke kotak setelah halaman dimuat ulang
+  qi.addEventListener('input', function(){
+    clearTimeout(t);
+    t = setTimeout(function(){ if (qi.value !== awal) qi.form.submit(); }, 600);
+  });
+})();
+</script>
