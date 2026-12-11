@@ -69,6 +69,7 @@ foreach ($komoditas as $k)
       q = document.getElementById('q'), fd = document.getElementById('fdok'), fa = document.getElementById('farah'),
       fk = document.getElementById('fkab'), fs = document.getElementById('fsemua'),
       cnt = document.getElementById('cnt'), semua = document.getElementById('semua');
+  rows.forEach(function(r, i){ r._i = i; });                  // urutan asli, dipakai saat centang dilepas
   var f = {q:'', dok:'', arah:'', pilih:'', semua:true};   // bawaan: semua komoditas di file tampil
   var sibuk = false;                                         // cegah klik beruntun saat permintaan masih berjalan
 
@@ -93,6 +94,11 @@ foreach ($komoditas as $k)
     r.dataset.pilih = st[2] ? '1' : '0';
     if (kab && inf[kab] && inf[kab][0] > 0) sel.textContent += '   [' + inf[kab][0] + ' kecamatan berubah]';
   }
+  function naikkan(){   // komoditas yang tercentang naik ke atas; sisanya tetap urutan asli
+    var tb = tbl.tBodies[0];
+    rows.slice().sort(function(a, b){ return ((b.dataset.pilih === '1') - (a.dataset.pilih === '1')) || (a._i - b._i); })
+        .forEach(function(r){ tb.appendChild(r); });
+  }
   function terlihat(){ return rows.filter(function(r){ return r.style.display !== 'none'; }); }
   function saring(){
     var n = 0, kab = fk.value;
@@ -104,6 +110,7 @@ foreach ($komoditas as $k)
            (!f.pilih || r.dataset.pilih === f.pilih);
       r.style.display = ok ? '' : 'none'; if (ok) n++;
     });
+    naikkan();
     cnt.textContent = 'Menampilkan ' + n + ' komoditas' + (kab ? ' untuk ' + NAMA[kab] : '');
     // kotak "pilih semua": centang bila semua yang tampil tercentang, setengah bila sebagian
     var v = terlihat(), c = v.filter(function(r){ return r.dataset.pilih === '1'; }).length;
