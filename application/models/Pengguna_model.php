@@ -103,7 +103,7 @@ class Pengguna_model extends CI_Model
     {
         $this->db->insert('pengguna', array(
             'username' => $username, 'nama' => $nama, 'role' => $role, 'kab' => $kab ?: null,
-            'password_hash' => password_hash($sandi, PASSWORD_DEFAULT), 'wajib_ganti' => $role === 'admin' ? 1 : 0, 'aktif' => 1,
+            'password_hash' => password_hash($sandi, PASSWORD_DEFAULT), 'wajib_ganti' => 0, 'aktif' => 1,
         ));
         return (int) $this->db->insert_id();
     }
@@ -114,14 +114,13 @@ class Pengguna_model extends CI_Model
     }
 
     /**
-     * Admin menetapkan kata sandi akun. Akun admin tetap diminta menggantinya saat masuk (sandi sementara);
-     * akun kabupaten memakai sandi yang ditetapkan admin provinsi dan tidak bisa mengubahnya sendiri.
+     * Admin menetapkan kata sandi akun. Sandi yang ditetapkan itulah sandi akun (tidak ada paksaan ganti sandi,
+     * baik untuk admin maupun kabupaten); akun kabupaten tidak bisa mengubahnya sendiri.
      */
     public function reset_sandi($id, $sandi)
     {
-        $u = $this->ambil($id);
         $this->db->update('pengguna', array('password_hash' => password_hash($sandi, PASSWORD_DEFAULT),
-            'wajib_ganti' => ($u && $u['role'] === 'admin') ? 1 : 0), array('id' => (int) $id));
+            'wajib_ganti' => 0), array('id' => (int) $id));
     }
 
     public function email_ada_selain($username, $id)

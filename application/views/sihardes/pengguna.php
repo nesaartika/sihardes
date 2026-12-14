@@ -1,9 +1,9 @@
 <?php $peran = array('admin' => 'Admin', 'kabupaten' => 'Kabupaten'); ?>
 <?php if ( ! empty($sandi_baru)): ?>
   <div class="card" style="border-left:4px solid var(--ok);margin-bottom:14px">
-    <b>Kata sandi sementara untuk <?= html_escape($sandi_baru['email']) ?></b><br>
+    <b>Kata sandi untuk <?= html_escape($sandi_baru['email']) ?></b><br>
     <span style="font-size:20px;font-family:monospace;letter-spacing:1px"><?= html_escape($sandi_baru['sandi']) ?></span>
-    <div class="hint">Catat dan berikan kepada yang bersangkutan sekarang; kata sandi ini tidak akan ditampilkan lagi. Akun admin diminta menggantinya saat masuk pertama kali; akun kabupaten memakai sandi ini terus sampai admin provinsi menggantinya.</div>
+    <div class="hint">Catat dan berikan kepada yang bersangkutan sekarang; kata sandi ini tidak akan ditampilkan lagi. Akun bisa langsung dipakai login dengan sandi ini.</div>
   </div>
 <?php endif; ?>
 <?php if ( ! empty($galat)): ?><div class="err"><?= html_escape($galat) ?></div><?php endif; ?>
@@ -33,8 +33,7 @@
       <td><?= html_escape($a['nama']) ?></td>
       <td><span class="badge <?= $a['role'] === 'admin' ? 'hd' : 'hkd' ?>"><?= html_escape(isset($peran[$a['role']]) ? $peran[$a['role']] : $a['role']) ?></span></td>
       <td><?= $a['kab'] ? html_escape(Sihardes_harga::nama_kab((int) $a['kab'])) : '-' ?></td>
-      <td><?= $a['aktif'] ? '<span class="badge sudah">Aktif</span>' : '<span class="badge bahaya">Nonaktif</span>' ?>
-          <?= ($a['wajib_ganti'] && $a['role'] === 'admin') ? '<div class="hint">belum ganti sandi</div>' : '' ?></td>
+      <td><?= $a['aktif'] ? '<span class="badge sudah">Aktif</span>' : '<span class="badge bahaya">Nonaktif</span>' ?></td>
       <td class="hint"><?= $a['terakhir_login'] ? date('d-m-Y H:i', strtotime($a['terakhir_login'])) : 'belum pernah' ?></td>
       <td style="white-space:nowrap">
         <?= form_open('sihardes/pengguna_sandi/' . $a['id'], array('style' => 'display:inline')) ?>
